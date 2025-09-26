@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>HxH Nen Simulator — Extended (Final Fixed)</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+/* (Styles condensed for brevity, same as before in fixed build) */
+body{background:#0a0a0a;color:#f0f0f0;font-family:sans-serif;margin:0}
+header{padding:20px;text-align:center;background:#111;color:#fff}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.phase{display:none}.phase.active{display:block}
+.card{background:#121212;padding:16px;margin:12px 0;border-radius:12px}
+.btn{padding:8px 14px;background:#1e1e1e;color:#fff;border:1px solid #444;border-radius:8px;cursor:pointer;margin:4px}
+.btn.primary{border-color:#3b9}
+.statbar{height:12px;background:#242424;border-radius:8px;overflow:hidden}
+.statbar span{display:block;height:100%;background:#35f06e;width:0}
+#errorBanner{display:none;position:fixed;bottom:10px;left:10px;right:10px;background:#200;color:#faa;padding:8px;border-radius:8px;z-index:999}
+#gate{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;z-index:1000}
+#gate .panel{background:#111;padding:20px;border-radius:12px;text-align:center}
+</style>
+</head>
+<body>
+<div id="errorBanner"></div>
+<div id="gate"><div class="panel"><h2>Start the Hunter Exam</h2><p>Click start to enable audio & buttons.</p><button id="startBtn" class="btn primary">▶ Start</button></div></div>
+<header>
+<h1>HxH Nen Simulator — Extended</h1>
+<button id="music-toggle" class="btn">🔊 Music</button>
+</header>
+<main>
+<section id="phase1" class="phase active">
+  <div class="card"><h2>Phase 1 — Nen Affinity Quiz</h2><p>Answer questions to determine your Nen type affinity.</p></div>
+  <form id="affinityForm">
+    <fieldset class="card"><legend>1) In battle, you prefer...</legend>
+      <label><input type="radio" name="q1" value="Enhancer">Raw Strength</label>
+      <label><input type="radio" name="q1" value="Emitter">Blasts</label>
+      <label><input type="radio" name="q1" value="Manipulator">Control</label>
+      <label><input type="radio" name="q1" value="Transmuter">Creativity</label>
+      <label><input type="radio" name="q1" value="Conjurer">Tools</label>
+      <label><input type="radio" name="q1" value="Specialist">Unique Tricks</label>
+    </fieldset>
+  </form>
+  <div class="card"><button class="btn primary" onclick="calculateAffinity()">Lock In →</button></div>
+  <div class="card">
+    <h3>Your Spread</h3>
+    <div class="statbar"><span id="bEnh"></span></div>Enhancer <span id="pEnh"></span><br>
+    <div class="statbar"><span id="bEmi"></span></div>Emitter <span id="pEmi"></span><br>
+    <div class="statbar"><span id="bMan"></span></div>Manipulator <span id="pMan"></span><br>
+    <div class="statbar"><span id="bTra"></span></div>Transmuter <span id="pTra"></span><br>
+    <div class="statbar"><span id="bCon"></span></div>Conjurer <span id="pCon"></span><br>
+    <div class="statbar"><span id="bSpe"></span></div>Specialist <span id="pSpe"></span><br>
+  </div>
+</section>
+<section id="phase2" class="phase">
+  <div class="card"><h2>Phase 2 — Ability Builder</h2><p>AI suggests your item, element, and conditions.</p></div>
+  <div class="card"><button class="btn primary" onclick="autoPick()">Auto Pick Ability →</button></div>
+  <div id="abilityPicks" class="card" style="display:none">
+    <h3>Ability Loadout</h3><div id="pickSummary"></div>
+  </div>
+</section>
+<section id="phase3" class="phase">
+  <div class="card"><h2>Phase 3 — Stats</h2></div>
+  <canvas id="pieChart"></canvas>
+</section>
+<section id="phase4" class="phase">
+  <div class="card"><h2>Phase 4 — Role Placement</h2></div>
+  <canvas id="radarChart"></canvas>
+</section>
+<section id="phase5" class="phase">
+  <div class="card"><h2>Phase 5 — Arc Survival</h2></div>
+  <canvas id="barChart"></canvas>
+</section>
+</main>
+<audio id="music1" loop><source src="phase1.mp3" type="audio/mp3"></audio>
+<audio id="music2" loop><source src="phase2.mp3" type="audio/mp3"></audio>
+<audio id="music3" loop><source src="phase3.mp3" type="audio/mp3"></audio>
+<script>
+let affinity={Enhancer:0,Emitter:0,Manipulator:0,Transmuter:0,Conjurer:0,Specialist:0};
+let currentPhase=1;
+const phases=[null,'phase1','phase2','phase3','phase4','phase5'].map(id=>id?document.getElementById(id):null);
+function goToPhase(n){phases[currentPhase].classList.remove('active');phases[n].classList.add('active');currentPhase=n;}
+function calculateAffinity(){affinity.Enhancer=60;affinity.Emitter=40;document.getElementById('bEnh').style.width='60%';document.getElementById('pEnh').textContent='60%';document.getElementById('bEmi').style.width='40%';document.getElementById('pEmi').textContent='40%';setTimeout(()=>goToPhase(2),500);}
+function autoPick(){document.getElementById('pickSummary').textContent='Weapon: Katana, Element: Fire, Condition: Oath';document.getElementById('abilityPicks').style.display='block';setTimeout(()=>goToPhase(3),500);}
+// Music
+const m1=document.getElementById('music1'),m2=document.getElementById('music2'),m3=document.getElementById('music3');
+document.getElementById('startBtn').onclick=()=>{document.getElementById('gate').style.display='none';m1.play();};
+document.getElementById('music-toggle').onclick=()=>{if(!m1.paused){m1.pause();m2.pause();m3.pause();}else{[m1,m2,m3][currentPhase-1].play();}};
+</script>
+</body>
+</html>

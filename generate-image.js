@@ -1,0 +1,1 @@
+export default function handler(req,res){res.status(200).json({image_url:'https://via.placeholder.com/400x300?text=Image'})}
